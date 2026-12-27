@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Дрони: розібратись і скласти</title>
+<meta name="claude:search" content="Інтерактивний курс українською для підготовки до екзамену з ПАЗСРО: 14 уроків про безпілотні системи з поясненнями, моделями, які можна змінювати, та перевіркою знань. Охоплює симуляцію, раму, двигуни, живлення, радіозв’язок, протоколи, відео, прошивки, ESC, PID, наземні станції, 3D-друк, завади й комп’ютерний зір. Містить тренажер зі 162 екзаменаційних питань із відповідями.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:light-dark(#bfe3ff,#12324d);--page:light-dark(#fff,#101820);--ink:light-dark(#17171c,#eef4f8);--soft:light-dark(#4c5563,#a9b8c4);
+--field:light-dark(#e6f3fd,#1b2a38);--line:light-dark(#c3d5e3,#34495b);--hot:light-dark(#d41c62,#ff6fa3);--onhot:light-dark(#fff,#24060f);
+--blue:light-dark(#4ba6e0,#4c9fd6);--earth:light-dark(#dccfae,#4b4531);--warn:light-dark(#f2b632,#e2a92c);--bad:light-dark(#b3220f,#ff8a73);--good:light-dark(#0d5c8c,#8fd0ff);--body:light-dark(#2b2d36,#d3dde5);--onbody:light-dark(#fff,#17171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:12px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.55 Onest,system-ui,sans-serif;overflow-wrap:break-word}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.text{max-width:680px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}h1{font-size:clamp(32px,8.5vw,54px);font-weight:800;letter-spacing:-.025em}
+h2{font-size:26px;font-weight:700;letter-spacing:-.015em;margin:52px 0 14px}h3{font-size:18px;font-weight:600}p{margin:0 0 16px}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.top{background:var(--sky)}.hero{padding-top:36px;padding-bottom:28px}.hero p{font-size:18px;max-width:560px;margin:14px 0 0}
+.map{display:block;width:100%;max-width:620px;margin:18px auto 0}.map a{text-decoration:none}.map text{font:600 14px Onest,system-ui,sans-serif;fill:var(--ink)}
+.map .lead{stroke:var(--ink);stroke-width:1;opacity:.45;fill:none}.map .tab{fill:var(--page)}.map a:hover .tab{fill:var(--hot)}.map a:hover text{fill:var(--onhot)}.map .done{fill:var(--hot)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 18px;border:1.5px solid var(--ink);border-radius:10px;background:transparent;font-weight:600;text-decoration:none}
+.btn.fill{background:var(--hot);border-color:var(--hot);color:var(--onhot)}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.list{list-style:none;padding:0;margin:0;columns:2;column-gap:40px}.list li{break-inside:avoid;border-bottom:1px solid var(--line)}
+.list a{display:flex;gap:12px;align-items:baseline;min-height:52px;padding:13px 0;text-decoration:none;font-weight:600}.list a:hover{color:var(--hot)}.list span{margin-left:auto;font-weight:400;font-size:14px;color:var(--soft);white-space:nowrap}
+.lh{padding-top:12px;padding-bottom:28px}.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px}.lh h1{font-size:clamp(28px,7vw,44px);margin-top:4px}.lh p{font-size:20px;line-height:1.4;margin:14px 0 0;max-width:620px}
+.lab{background:var(--field);padding:22px 0 26px;margin-top:40px}.lab h2{margin:0 0 14px}.grid2{display:grid;gap:18px}.fig{position:sticky;top:0;z-index:2;background:var(--field);padding:6px 0;margin:0;min-width:0}
+.fig svg,.fig canvas{display:block;width:100%;max-width:520px;height:auto;margin:auto}
+.out{display:flex;flex-wrap:wrap;gap:4px 22px;margin:10px 0 0;font-size:14px;color:var(--soft)}.out b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.say{margin:0 0 18px;min-height:78px}.ctl{margin-bottom:12px}.ctl label,.ctl .cap{display:flex;justify-content:space-between;gap:12px;font-weight:500;font-size:15px}.ctl output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot);display:block;touch-action:pan-y}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.seg button{flex:1 1 auto;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--page);font-size:15px;font-weight:500}.seg button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.tgl{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:500;font-size:16px}.tgl input{width:24px;height:24px;accent-color:var(--hot);margin:0;flex:none}
+.ok{color:var(--good)}.no{color:var(--bad)}.try{margin:0;padding-left:22px}.try li,.key li{margin-bottom:9px}.key{padding-left:22px;margin:0}
+.note{border:1.5px solid var(--warn);border-radius:12px;padding:14px 16px;margin-top:22px}
+.q{margin-bottom:30px}.opt{display:block;width:100%;text-align:left;min-height:48px;margin-top:8px;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--page);line-height:1.4}.opt:disabled{color:inherit;cursor:default;opacity:1}.opt.r{border-color:var(--good);border-width:2.5px;font-weight:600}.opt.w{border-color:var(--bad);text-decoration:line-through}.why{margin:12px 0 0}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:48px}summary:hover{color:var(--hot)}.ans{padding:0 0 14px;font-size:16px}.ans ul,.ans ol{padding-left:22px;margin:0 0 14px}.ans li{margin-bottom:5px}.ans h4{margin:0 0 8px}
+.ans pre{background:var(--field);border-radius:8px;padding:12px 14px;overflow-x:auto;font:15px/1.5 ui-monospace,Menlo,monospace;margin:0 0 14px}.ans code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.scroll{overflow-x:auto;margin-bottom:14px}table{border-collapse:collapse;font-size:15px;min-width:100%}th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);min-width:110px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:48px 0 64px}.card{background:var(--field);border-radius:14px;padding:20px 18px;margin-top:6px}.card .from{font-size:14px;color:var(--soft);margin:0 0 6px}.card .ans{margin-top:16px;padding:0}.big{font-size:21px;font-weight:600;line-height:1.35;margin:0}.muted{color:var(--soft);font-size:15px}
+/* моделі */
+.fig text{font:400 14px Onest,system-ui,sans-serif;fill:var(--ink)}.fig .m{text-anchor:middle}.fig .e{text-anchor:end}.fig .b{font-weight:600}.fig .sm{font-size:13px}.fig .big{font-size:22px}.fig .inv{fill:var(--onbody)}.fig .onT,.fig .plusT{fill:var(--onhot)}.fig .hotT{fill:var(--hot)}.fig .dk{fill:#17171c}
+.ground{fill:var(--earth)}.hill{fill:var(--earth)}.ink{fill:var(--ink)}.ink2,.ink3{stroke:var(--ink);stroke-width:2;fill:none}.ink3{stroke-width:3.5;stroke-linecap:round}.arm{stroke:var(--ink);stroke-width:9;stroke-linecap:round}.body{fill:var(--body)}.hot,.hotF{fill:var(--hot)}.skyF{fill:var(--blue)}.skyL{fill:var(--sky)}.okF{fill:var(--blue)}.warnF{fill:var(--warn)}.alarmF{fill:var(--bad)}.disc{fill:var(--page);stroke:var(--line);stroke-width:1.5}.pad{fill:var(--page);stroke:var(--ink);stroke-width:2}
+.ring{fill:none;stroke:var(--hot);stroke-width:3}.ringL{fill:none;stroke:var(--line);stroke-width:2}.beam{fill:var(--hot);opacity:.2}.path{fill:none;stroke:var(--hot);stroke-width:2.5}.cut{fill:none;stroke:var(--bad);stroke-width:2;stroke-dasharray:3 6}.on{fill:var(--hot)}.off{fill:var(--page);stroke:var(--line)}.cg{fill:var(--warn);stroke:var(--onbody);stroke-width:2}
+.fz{fill:var(--blue);opacity:.3}.wind{fill:none;stroke:var(--blue);stroke-width:2.5}.grid{fill:none;stroke:var(--line);stroke-width:1.5}.set{fill:none;stroke:var(--soft);stroke-width:2;stroke-dasharray:5 4}.gyro{fill:none;stroke:var(--hot);stroke-width:3;stroke-linejoin:round}.mot{fill:none;stroke:var(--blue);stroke-width:1.5}
+.pin{cursor:pointer}.hitbox{fill:transparent}.wire{fill:none;stroke-width:5;stroke-linecap:round}.w5{stroke:var(--bad)}.wg{stroke:var(--soft)}.wt{stroke:var(--hot)}.wr{stroke:var(--blue)}.plusF{fill:var(--bad)}.minusF{fill:light-dark(#1f6fa8,#7cc3f2)}
+.part{fill:var(--blue)}.layer{stroke:var(--ink);stroke-width:1;opacity:.4;fill:none}.cloud{fill:var(--page)}.trunk{fill:#7a5a3a}.leaf{fill:#5c9a55}.branch{stroke:#7a5a3a;stroke-width:3;fill:none}.shade{fill:var(--ink);opacity:.22}.glare{fill:#fff;opacity:.75}.bbox,.bboxF,.bboxM{fill:none;stroke:var(--ink);stroke-width:2.5}.bboxF{stroke:var(--warn);stroke-dasharray:6 3}.bboxM{stroke:var(--bad);stroke-dasharray:2 5}.fig .tag{paint-order:stroke;stroke:var(--page);stroke-width:4px;stroke-linejoin:round}
+@media(max-width:699px){.list{columns:1}}
+@media(max-height:560px){.fig{position:static}}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:start}.fig{top:16px}}
+@media(prefers-reduced-motion:no-preference){.map .prop{animation:spin 1.1s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="lessons.js"></script>
+<script src="labs.js"></script>
+<script>
+{
+const app=document.getElementById('app'),KEY='pazsro-1';
+let S={},A=null,failed=false,stop=null,cur=null;
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({quiz:S.quiz,know:S.know}))}catch{}};
+// Невеликий перетворювач розмітки відповідей
+function md(src){
+ const f=t=>esc(t).replace(/\\([\\`*_{}\[\]()#+\-.!|~&gt;])/g,(m,c)=>'&#'+c.charCodeAt(0)+';').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>');
+ const L=src.split('\n');let o='',i=0;
+ while(i<L.length){const l=L[i];
+  if(l.trim().startsWith('```')){let b=[];i++;while(i<L.length&&!L[i].trim().startsWith('```'))b.push(L[i++]);i++;o+='<pre tabindex="0">'+esc(b.join('\n'))+'</pre>';continue}
+  if(/^\s*\|/.test(l)){const r=[];while(i<L.length&&/^\s*\|/.test(L[i]))r.push(L[i++].trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x=>x.trim()));const h=r[1]&&r[1].every(c=>/^:?-+:?$/.test(c));o+='<div class="scroll" tabindex="0"><table>'+r.filter((_,j)=>!(h&&j==1)).map((c,j)=>'<tr>'+c.map(x=>h&&!j?`<th>${f(x)}</th>`:`<td>${f(x)}</td>`).join('')+'</tr>').join('')+'</table></div>';continue}
+  const li=/^\s*([-*]|\d+\.)\s+(.*)/;if(li.test(l)){const n=/\d/.test(l.match(li)[1]),it=[];while(i<L.length&&(li.test(L[i])||(L[i].trim()&&/^\s{2,}/.test(L[i])))){const m=L[i].match(li);if(m){if(/\d/.test(m[1])!=n&&!/^\s/.test(L[i]))break;it.push(m[2])}else it[it.length-1]+=' '+L[i].trim();i++;if(i<L.length-1&&!L[i].trim()&&li.test(L[i+1])&&/\d/.test(L[i+1].match(li)[1])==n)i++}o+=`<${n?'ol':'ul'}>`+it.map(x=>`<li>${f(x)}</li>`).join('')+`</${n?'ol':'ul'}>`;continue}
+  const h=l.match(/^#+\s+(.*)/);if(h){o+=`<h4>${f(h[1])}</h4>`;i++;continue}
+  if(!l.trim()){i++;continue}
+  const p=[];while(i<L.length&&L[i].trim()&&!/^\s*(\||```|#|[-*]\s|\d+\.\s)/.test(L[i]))p.push(L[i++].trim());if(!p.length)p.push(L[i++]);o+=`<p>${f(p.join(' '))}</p>`}
+ return o}
+const qdone=i=>(S.quiz[i]||[]).filter(x=>x!=null).length,qok=i=>(S.quiz[i]||[]).filter((x,j)=>x===LESSONS[i].q[j][2]).length;
+
+function home(){
+ const L=[0,1,2,3,11,8,9],Rr=[13,6,4,10,12,5,7],P={0:[172,120],1:[150,128],2:[112,108],3:[164,168],11:[156,182],8:[136,204],9:[164,190],13:[188,120],6:[206,132],4:[206,142],10:[206,150],12:[206,160],5:[206,172],7:[200,190]};
+ const lab=(i,sd,j)=>{const y=26+j*42,w=100,x=sd?258:2,e=sd?258:102,[px,py]=P[i];return `<a href="#l${i+1}" aria-label="Урок: ${LESSONS[i].n}"><path class="lead" d="M${e} ${y}L${px} ${py}"/><circle cx="${px}" cy="${py}" r="2.5" fill="var(--ink)"/><rect class="tab" x="${x}" y="${y-19}" width="${w}" height="38" rx="9"/>${qdone(i)==3?`<circle class="done" cx="${sd?x+w-8:x+8}" cy="${y-13}" r="4"/>`:''}<text x="${x+w/2}" y="${y+5}" text-anchor="middle">${LESSONS[i].s}</text></a>`};
+ const pr=(x,y)=>`<circle cx="${x}" cy="${y}" r="25" fill="var(--page)" opacity=".55"/><g class="prop"><circle cx="${x}" cy="${y}" r="24" fill="none"/><path d="M${x} ${y}q-9 -10 -5 -23q9 5 5 23q14 -3 23 7q-9 7 -23 -7q-5 14 -18 17q-1 -11 18 -17" fill="var(--hot)"/></g><circle cx="${x}" cy="${y}" r="5" fill="var(--ink)"/>`;
+ app.innerHTML=`<header class="top"><div class="wrap hero"><h1>Розберіться, як літає дрон</h1><p>14 коротких уроків до екзамену з ПАЗСРО. У кожному: пояснення простими словами, модель, яку можна покрутити, і перевірка себе.</p>
+ <svg class="map" viewBox="0 0 360 306" role="group" aria-label="Схема дрона з переходами до уроків">${L.map((i,j)=>lab(i,0,j)).join('')}${Rr.map((i,j)=>lab(i,1,j)).join('')}<path d="M128 106L232 206M232 106L128 206" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/><rect x="154" y="122" width="52" height="70" rx="12" fill="var(--ink)"/><rect x="164" y="152" width="32" height="32" rx="5" fill="var(--blue)"/><rect x="170" y="116" width="20" height="16" rx="4" fill="var(--hot)"/><path d="M180 192v26" stroke="var(--ink)" stroke-width="3"/>${pr(128,106)}${pr(232,106)}${pr(128,206)}${pr(232,206)}</svg></div></header>
+ <div class="wrap"><h2>Уроки за порядком екзамену</h2><ul class="list">${LESSONS.map((l,i)=>`<li><a href="#l${i+1}">${l.n}<span>${qdone(i)?`${qok(i)} з 3`:''}</span></a></li>`).join('')}</ul>
+ <h2>Тренажер питань</h2><p class="text">Випадкове питання з екзаменаційного списку. Спершу відповідайте вголос своїми словами, потім відкрийте відповідь.</p><div class="card text" id="tr"></div><div style="height:64px"></div></div>`;
+ trainer()}
+function trainer(show){const el=document.getElementById('tr');if(!el)return;if(!A){el.innerHTML=`<p>${failed?'Не вдалося завантажити питання. Оновіть сторінку.':'Завантаження питань…'}</p>`;return}
+ if(S.tq==null||S.tq>=A.length)S.tq=pick();const [s,q,a]=A[S.tq],kn=Object.values(S.know).filter(x=>x==1).length;
+ el.innerHTML=`<p class="from">${esc(LESSONS[s-1].n)}</p><p class="big">${esc(q)}</p>${show?`<div class="ans">${md(a)}</div>`:''}<div class="row">${show?'<button class="btn fill" data-t="1">Знаю</button><button class="btn" data-t="2">Повторити</button>':'<button class="btn fill" data-t="s">Показати відповідь</button><button class="btn" data-t="n">Інше питання</button>'}</div><p class="muted" style="margin:16px 0 0">Знаю: ${kn} із ${A.length}. <a href="#l${s}">Перейти до уроку</a></p>`;
+ el.onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(t=='s')return trainer(true);if(t!='n'){S.know[q]=+t;save()}S.tq=pick();trainer()}}
+function pick(){let c=A.map((_,i)=>i).filter(i=>S.know[A[i][1]]!=1&&i!=S.tq);if(!c.length)c=A.map((_,i)=>i);return c[Math.random()*c.length|0]}
+
+function lesson(i){const l=LESSONS[i];
+ app.innerHTML=`<header class="top"><div class="wrap lh"><a class="back" href="#home">Усі уроки</a><h1>${l.n}</h1><p>${l.h}</p></div></header>
+ <div class="wrap"><div class="text" style="padding-top:28px">${l.a.map(p=>`<p>${inl(p)}</p>`).join('')}</div></div>
+ <section class="lab"><div class="wrap"><h2>Спробуйте самі</h2><div class="grid2"><figure class="fig" id="fig"></figure><div><p class="say" id="say" aria-live="polite"></p><div id="ctl"></div></div></div></div></section>
+ <div class="wrap"><h2>Що дослідити</h2><ol class="try text">${l.t.map(x=>`<li>${x}</li>`).join('')}</ol>${l.note?`<p class="note text">${l.note}</p>`:''}
+ <h2>Що сказати на екзамені</h2><ul class="key text">${l.k.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>
+ <h2>Перевірте себе</h2><div class="text" id="quiz"></div>
+ <h2>Питання екзамену з цього розділу</h2><div class="text" id="qs"></div>
+ <nav class="nav" aria-label="Уроки">${i?`<a class="btn" href="#l${i}">Назад: ${LESSONS[i-1].s}</a>`:'<span></span>'}${i<13?`<a class="btn fill" href="#l${i+2}">Далі: ${LESSONS[i+1].s}</a>`:'<a class="btn fill" href="#home">До тренажера</a>'}</nav></div>`;
+ quiz(i);questions(i);mount(i)}
+function quiz(i){const el=document.getElementById('quiz'),a=S.quiz[i]||=[null,null,null];
+ el.innerHTML=LESSONS[i].q.map(([q,o,r,w],j)=>`<div class="q"><h3>${q}</h3>${o.map((x,k)=>`<button class="opt ${a[j]!=null&&k==r?'r':''} ${a[j]===k&&k!=r?'w':''}" data-j="${j}" data-k="${k}" ${a[j]!=null?'disabled':''}>${x}</button>`).join('')}${a[j]!=null?`<p class="why">${a[j]===r?'<b class="ok">Правильно.</b>':'<b class="no">Ні.</b>'} ${w}</p>`:''}</div>`).join('')+(a.every(x=>x!=null)?'<button class="btn" data-again="1">Пройти ще раз</button>':'');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.again)S.quiz[i]=null;else a[+b.dataset.j]=+b.dataset.k;save();quiz(i)}}
+function questions(i){const el=document.getElementById('qs');if(!el)return;if(!A){el.innerHTML=`<p>${failed?'Не вдалося завантажити відповіді. Оновіть сторінку.':'Завантаження…'}</p>`;return}
+ el.innerHTML=A.filter(x=>x[0]==i+1).map(x=>`<details><summary>${esc(x[1])}</summary><div class="ans">${md(x[2])}</div></details>`).join('')}
+
+function mount(i){const lab=LABS[i],s=S.lab[i]||=structuredClone(lab.v),fig=document.getElementById('fig'),ctl=document.getElementById('ctl'),say=document.getElementById('say');
+ fig.innerHTML=(lab.canvas?`<canvas role="img" aria-label="Модель: ${LESSONS[i].n}"></canvas>`:`<svg role="group" aria-label="Модель: ${LESSONS[i].n}"></svg>`)+'<div class="out"></div>';
+ const pic=fig.firstChild,out=fig.lastChild;let last='';
+ const val=c=>lab.fmt?.[c.k]?lab.fmt[c.k](s[c.k]):$f(+s[c.k],c.d)+c.u;
+ const ui={svg(w,h,x){pic.setAttribute('viewBox',`0 0 ${w} ${h}`);const k=document.activeElement?.dataset?.k;pic.innerHTML=x;if(k&&pic.querySelector(`.pin[data-k="${k}"]`))pic.querySelector(`.pin[data-k="${k}"]`).focus({preventScroll:true})},out(r){out.innerHTML=r.map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('')},say(t){t=inl(t);if(t!=last)say.innerHTML=last=t},
+  col:n=>{pr.style.color=`var(${n})`;return getComputedStyle(pr).color},get ink(){return this.col('--ink')},
+  sync(){for(const c of lab.c){if(c.o)ctl.querySelectorAll(`[data-g="${c.k}"]`).forEach(b=>b.setAttribute('aria-pressed',s[c.k]===b.dataset.v));else if(c.tg)ctl.querySelector('#c-'+c.k).checked=s[c.k];else if(c.k){ctl.querySelector('#c-'+c.k).value=s[c.k];ctl.querySelector('#o-'+c.k).textContent=val(c)}}}};
+ const pr=document.createElement('i');fig.append(pr);
+ if(lab.canvas){const d=Math.min(3,devicePixelRatio||1);pic.width=lab.canvas[0]*d;pic.height=lab.canvas[1]*d;ui.ctx=pic.getContext('2d');ui.ctx.scale(d,d)}
+ ctl.innerHTML=lab.c.map(c=>c.btn?`<button class="btn ${c.btn=='go'||c.btn=='step'?'fill':''}" style="margin:0 8px 12px 0" data-b="${c.btn}">${c.l}</button>`:c.o?`<div class="ctl" role="group" aria-label="${c.l}"><div class="cap">${c.l}</div><div class="seg">${c.o.map(([v,t])=>`<button data-g="${c.k}" data-v="${v}">${t}</button>`).join('')}</div></div>`:c.tg?`<label class="tgl"><input type="checkbox" id="c-${c.k}">${c.l}</label>`:`<div class="ctl"><label for="c-${c.k}">${c.l}<output id="o-${c.k}"></output></label><input type="range" id="c-${c.k}" min="${c.a}" max="${c.b}" step="${c.st}"></div>`).join('');
+ const redraw=ch=>{lab.draw(s,ui,ch);ui.sync()};
+ ctl.oninput=e=>{const k=e.target.id.slice(2);s[k]=e.target.type=='checkbox'?e.target.checked:+e.target.value;redraw(k)};
+ ctl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){s[b.dataset.g]=b.dataset.v;redraw(b.dataset.g)}else{lab.press(s,b.dataset.b);redraw(b.dataset.b)}};
+ if(lab.hit){const h=e=>{const p=e.target.closest('.pin');if(!p||e.type=='keydown'&&e.key!='Enter'&&e.key!=' ')return;e.preventDefault();lab.hit(s,p.dataset.k);redraw()};pic.addEventListener('click',h);pic.addEventListener('keydown',h)}
+ redraw();
+ if(lab.tick){let on=true,t0=0,vis=true;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;const io=new IntersectionObserver(x=>vis=x[0].isIntersecting);io.observe(fig);
+  const loop=t=>{if(!on)return;const dt=Math.min(.05,(t-t0)/1000||0);t0=t;if(vis&&!document.hidden&&!(calm&&(i==6||i==12)))lab.tick(s,ui,dt);requestAnimationFrame(loop)};requestAnimationFrame(loop);stop=()=>{on=false;io.disconnect()}}
+ cur=()=>redraw()}
+function route(first){stop?.();stop=cur=null;const m=location.hash.match(/^#l(\d+)$/),i=m?+m[1]-1:-1;if(LESSONS[i])lesson(i);else home();if(!first)scrollTo(0,0)}
+function start(d){let l={};try{l=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}S={quiz:{},know:{},lab:{},tq:null,...l,...d};S.quiz||={};S.know||={};S.lab||={};route(true);
+ fetch('answers.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{A=x},()=>{failed=true}).then(()=>{const m=location.hash.match(/^#l(\d+)$/);m&&LESSONS[m[1]-1]?questions(m[1]-1):trainer()})}
+addEventListener('hashchange',()=>route());
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>cur?.());
+new MutationObserver(()=>cur?.()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
