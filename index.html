@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <title>Дрони: розібратись і скласти</title>
-<meta name="claude:search" content="Інтерактивний курс українською для підготовки до екзамену з ПАЗСРО: 14 уроків про безпілотні системи з поясненнями, моделями, які можна змінювати, та перевіркою знань. Охоплює симуляцію, раму, двигуни, живлення, радіозв’язок, протоколи, відео, прошивки, ESC, PID, наземні станції, 3D-друк, завади й комп’ютерний зір. Містить тренажер зі 162 екзаменаційних питань із відповідями.">
+<meta name="claude:search" content="Інтерактивний курс українською для підготовки до екзамену з ПАЗСРО: 14 уроків про безпілотні системи з поясненнями, моделями, які можна змінювати, та перевіркою знань. Охоплює симуляцію, раму, двигуни, живлення, радіозв’язок, протоколи, відео, прошивки, ESC, PID, наземні станції, 3D-друк, завади й комп’ютерний зір. Має словник абревіатур, базову теорію та тренажер зі 162 екзаменаційних питань із відповідями.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -42,6 +42,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot);displa
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:48px}summary:hover{color:var(--hot)}.ans{padding:0 0 14px;font-size:16px}.ans ul,.ans ol{padding-left:22px;margin:0 0 14px}.ans li{margin-bottom:5px}.ans h4{margin:0 0 8px}
 .ans pre{background:var(--field);border-radius:8px;padding:12px 14px;overflow-x:auto;font:15px/1.5 ui-monospace,Menlo,monospace;margin:0 0 14px}.ans code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
 .scroll{overflow-x:auto;margin-bottom:14px}table{border-collapse:collapse;font-size:15px;min-width:100%}th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);min-width:110px}
+.t{text-decoration:underline dotted var(--hot) 2px;text-underline-offset:4px;cursor:pointer}.t:hover{color:var(--hot)}
+.form{background:var(--field);border-radius:8px;padding:11px 14px;margin:0 0 14px;white-space:pre-wrap;font-weight:600;font-size:16px}.ex{color:var(--soft)}.dl{margin:0}.dl>div{padding:12px 0;border-bottom:1px solid var(--line)}.dl dt{font-weight:700}.dl dt span{font-weight:400;color:var(--soft)}.dl dd{margin:3px 0 0;font-size:16px}
+.find{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--page);color:inherit;font:inherit}
+#tip{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--ink);color:var(--page);padding:18px max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-height:60vh;overflow:auto}#tip[hidden]{display:none}#tip>div{max-width:680px;margin:auto}#tip h2{margin:0;font-size:22px;padding-right:90px}#tip p{margin:6px 0 0}#tip .full{opacity:.8}#tip button{float:right;min-height:44px;padding:4px 14px;border:1.5px solid currentColor;border-radius:9px;background:none;font-weight:600}#tip a{display:inline-flex;align-items:center;min-height:44px}
 .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:48px 0 64px}.card{background:var(--field);border-radius:14px;padding:20px 18px;margin-top:6px}.card .from{font-size:14px;color:var(--soft);margin:0 0 6px}.card .ans{margin-top:16px;padding:0}.big{font-size:21px;font-weight:600;line-height:1.35;margin:0}.muted{color:var(--soft);font-size:15px}
 /* моделі */
 .fig text{font:400 14px Onest,system-ui,sans-serif;fill:var(--ink)}.fig .m{text-anchor:middle}.fig .e{text-anchor:end}.fig .b{font-weight:600}.fig .sm{font-size:13px}.fig .big{font-size:22px}.fig .inv{fill:var(--onbody)}.fig .onT,.fig .plusT{fill:var(--onhot)}.fig .hotT{fill:var(--hot)}.fig .dk{fill:#17171c}
@@ -58,8 +62,11 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 </head>
 <body>
 <main id="app"></main>
+<div id="tip" role="dialog" aria-label="Пояснення терміна" hidden></div>
 <script src="lessons.js"></script>
 <script src="labs.js"></script>
+<script src="terms.js"></script>
+<script src="theory.js"></script>
 <script>
 {
 const app=document.getElementById('app'),KEY='pazsro-1';
@@ -81,11 +88,26 @@ function md(src){
  return o}
 const qdone=i=>(S.quiz[i]||[]).filter(x=>x!=null).length,qok=i=>(S.quiz[i]||[]).filter((x,j)=>x===LESSONS[i].q[j][2]).length;
 
+// Терміни: перше входження в кожному блоці стає підказкою
+const BY={};TERMS.forEach(t=>[t[0],...t[1].split('|')].filter(Boolean).forEach(k=>BY[k]=t));
+const RX=new RegExp('(?<![\\p{L}\\p{N}_])('+Object.keys(BY).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}_])','gu');
+function mark(el){const seen=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),N=[];while(w.nextNode())if(!w.currentNode.parentElement.closest('pre,a,button,summary,.t,dt'))N.push(w.currentNode);
+ for(const n of N){const f=document.createDocumentFragment(),x=n.data;let p=0;for(const m of x.matchAll(RX)){const t=BY[m[0]];if(seen.has(t))continue;seen.add(t);const b=document.createElement('span');b.className='t';b.tabIndex=0;b.setAttribute('role','button');b.dataset.term=m[0];b.textContent=m[0];f.append(x.slice(p,m.index),b);p=m.index+m[0].length}if(p){f.append(x.slice(p));n.replaceWith(f)}}}
+const used=x=>[...new Set([...x.matchAll(RX)].map(m=>BY[m[0]]))].sort((a,b)=>a[0].localeCompare(b[0],'uk'));
+const defs=(L,link)=>`<dl class="dl">${L.map(t=>`<div><dt>${esc(t[0])} <span>${esc(t[2])}</span></dt>${t[3]||link?`<dd>${esc(t[3])}${link?` <a href="#l${t[4]}">Урок «${LESSONS[t[4]-1].s}»</a>`:''}</dd>`:''}</div>`).join('')}</dl>`;
+const tip=document.getElementById('tip');let from=null;
+const hide=()=>{if(tip.hidden)return;tip.hidden=true;if(tip.contains(document.activeElement)||document.activeElement==document.body)from?.isConnected&&from.focus({preventScroll:true})};
+function tell(b){const t=BY[b.dataset.term];from=b;tip.innerHTML=`<div><button>Закрити</button><h2>${esc(t[0])}</h2><p class="full">${esc(t[2])}</p>${t[3]?`<p>${esc(t[3])}</p>`:''}<a href="#terms">Увесь словник</a></div>`;tip.hidden=false;tip.querySelector('button').focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('.t');if(b)tell(b);else if(!tip.contains(e.target)||e.target.closest('button,a'))hide()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')hide();else if((e.key=='Enter'||e.key==' ')&&e.target.classList?.contains('t')){e.preventDefault();tell(e.target)}});
+function terms(){app.innerHTML=`<header class="top"><div class="wrap lh"><a class="back" href="#home">Усі уроки</a><h1>Словник абревіатур</h1><p>${TERMS.length} скорочення й терміни з курсу: що означають і навіщо потрібні.</p></div></header><div class="wrap"><div class="text" style="padding:24px 0 64px"><label for="find" style="font-weight:600">Знайти</label><input class="find" id="find" type="search" autocomplete="off" placeholder="Наприклад, ESC або затримка" style="margin-top:6px"><div id="found"></div></div></div>`;
+ const f=document.getElementById('find'),o=document.getElementById('found'),go=()=>{const q=f.value.trim().toLowerCase();const hit=TERMS.filter(t=>!q||t.slice(0,4).join(' ').toLowerCase().includes(q)).sort((a,b)=>q?(b[0].toLowerCase().startsWith(q)-a[0].toLowerCase().startsWith(q)):0);o.innerHTML=!hit.length?'<p style="margin-top:20px">Такого скорочення в курсі немає.</p>':q?'<div style="margin-top:12px">'+defs(hit,1)+'</div>':LESSONS.map((l,i)=>{const h=hit.filter(t=>t[4]==i+1);return h.length?`<h2>${l.n}</h2>${defs(h)}`:''}).join('')};f.oninput=go;go()}
+
 function home(){
  const L=[0,1,2,3,11,8,9],Rr=[13,6,4,10,12,5,7],P={0:[172,120],1:[150,128],2:[112,108],3:[164,168],11:[156,182],8:[136,204],9:[164,190],13:[188,120],6:[206,132],4:[206,142],10:[206,150],12:[206,160],5:[206,172],7:[200,190]};
  const lab=(i,sd,j)=>{const y=26+j*42,w=100,x=sd?258:2,e=sd?258:102,[px,py]=P[i];return `<a href="#l${i+1}" aria-label="Урок: ${LESSONS[i].n}"><path class="lead" d="M${e} ${y}L${px} ${py}"/><circle cx="${px}" cy="${py}" r="2.5" fill="var(--ink)"/><rect class="tab" x="${x}" y="${y-19}" width="${w}" height="38" rx="9"/>${qdone(i)==3?`<circle class="done" cx="${sd?x+w-8:x+8}" cy="${y-13}" r="4"/>`:''}<text x="${x+w/2}" y="${y+5}" text-anchor="middle">${LESSONS[i].s}</text></a>`};
  const pr=(x,y)=>`<circle cx="${x}" cy="${y}" r="25" fill="var(--page)" opacity=".55"/><g class="prop"><circle cx="${x}" cy="${y}" r="24" fill="none"/><path d="M${x} ${y}q-9 -10 -5 -23q9 5 5 23q14 -3 23 7q-9 7 -23 -7q-5 14 -18 17q-1 -11 18 -17" fill="var(--hot)"/></g><circle cx="${x}" cy="${y}" r="5" fill="var(--ink)"/>`;
- app.innerHTML=`<header class="top"><div class="wrap hero"><h1>Розберіться, як літає дрон</h1><p>14 коротких уроків до екзамену з ПАЗСРО. У кожному: пояснення простими словами, модель, яку можна покрутити, і перевірка себе.</p>
+ app.innerHTML=`<header class="top"><div class="wrap hero"><h1>Розберіться, як літає дрон</h1><p>14 коротких уроків до екзамену з ПАЗСРО. У кожному: пояснення простими словами, модель, яку можна покрутити, і перевірка себе.</p><div class="row"><a class="btn" href="#terms">Словник абревіатур</a></div>
  <svg class="map" viewBox="0 0 360 306" role="group" aria-label="Схема дрона з переходами до уроків">${L.map((i,j)=>lab(i,0,j)).join('')}${Rr.map((i,j)=>lab(i,1,j)).join('')}<path d="M128 106L232 206M232 106L128 206" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/><rect x="154" y="122" width="52" height="70" rx="12" fill="var(--ink)"/><rect x="164" y="152" width="32" height="32" rx="5" fill="var(--blue)"/><rect x="170" y="116" width="20" height="16" rx="4" fill="var(--hot)"/><path d="M180 192v26" stroke="var(--ink)" stroke-width="3"/>${pr(128,106)}${pr(232,106)}${pr(128,206)}${pr(232,206)}</svg></div></header>
  <div class="wrap"><h2>Уроки за порядком екзамену</h2><ul class="list">${LESSONS.map((l,i)=>`<li><a href="#l${i+1}">${l.n}<span>${qdone(i)?`${qok(i)} з 3`:''}</span></a></li>`).join('')}</ul>
  <h2>Тренажер питань</h2><p class="text">Випадкове питання з екзаменаційного списку. Спершу відповідайте вголос своїми словами, потім відкрийте відповідь.</p><div class="card text" id="tr"></div><div style="height:64px"></div></div>`;
@@ -93,24 +115,27 @@ function home(){
 function trainer(show){const el=document.getElementById('tr');if(!el)return;if(!A){el.innerHTML=`<p>${failed?'Не вдалося завантажити питання. Оновіть сторінку.':'Завантаження питань…'}</p>`;return}
  if(S.tq==null||S.tq>=A.length)S.tq=pick();const [s,q,a]=A[S.tq],kn=Object.values(S.know).filter(x=>x==1).length;
  el.innerHTML=`<p class="from">${esc(LESSONS[s-1].n)}</p><p class="big">${esc(q)}</p>${show?`<div class="ans">${md(a)}</div>`:''}<div class="row">${show?'<button class="btn fill" data-t="1">Знаю</button><button class="btn" data-t="2">Повторити</button>':'<button class="btn fill" data-t="s">Показати відповідь</button><button class="btn" data-t="n">Інше питання</button>'}</div><p class="muted" style="margin:16px 0 0">Знаю: ${kn} із ${A.length}. <a href="#l${s}">Перейти до уроку</a></p>`;
+ el.querySelectorAll('.ans').forEach(mark);
  el.onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(t=='s')return trainer(true);if(t!='n'){S.know[q]=+t;save()}S.tq=pick();trainer()}}
 function pick(){let c=A.map((_,i)=>i).filter(i=>S.know[A[i][1]]!=1&&i!=S.tq);if(!c.length)c=A.map((_,i)=>i);return c[Math.random()*c.length|0]}
 
 function lesson(i){const l=LESSONS[i];
  app.innerHTML=`<header class="top"><div class="wrap lh"><a class="back" href="#home">Усі уроки</a><h1>${l.n}</h1><p>${l.h}</p></div></header>
- <div class="wrap"><div class="text" style="padding-top:28px">${l.a.map(p=>`<p>${inl(p)}</p>`).join('')}</div></div>
+ <div class="wrap"><div class="text" style="padding-top:28px">${l.a.map(p=>`<p>${inl(p)}</p>`).join('')}<p class="muted">Торкніться слова з пунктиром, щоб побачити його пояснення.</p></div>
+ <h2>Потрібна теорія</h2><div class="text">${THEORY[i].map(([h,x,f,e])=>`<details><summary>${h}</summary><div class="ans"><p>${inl(esc(x))}</p>${f?`<div class="form">${esc(f)}</div>`:''}${e?`<p class="ex">${f?'<b>Приклад.</b> ':''}${esc(e)}</p>`:''}</div></details>`).join('')}<div id="ab"></div></div></div>
  <section class="lab"><div class="wrap"><h2>Спробуйте самі</h2><div class="grid2"><figure class="fig" id="fig"></figure><div><p class="say" id="say" aria-live="polite"></p><div id="ctl"></div></div></div></div></section>
  <div class="wrap"><h2>Що дослідити</h2><ol class="try text">${l.t.map(x=>`<li>${x}</li>`).join('')}</ol>${l.note?`<p class="note text">${l.note}</p>`:''}
  <h2>Що сказати на екзамені</h2><ul class="key text">${l.k.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>
  <h2>Перевірте себе</h2><div class="text" id="quiz"></div>
  <h2>Питання екзамену з цього розділу</h2><div class="text" id="qs"></div>
  <nav class="nav" aria-label="Уроки">${i?`<a class="btn" href="#l${i}">Назад: ${LESSONS[i-1].s}</a>`:'<span></span>'}${i<13?`<a class="btn fill" href="#l${i+2}">Далі: ${LESSONS[i+1].s}</a>`:'<a class="btn fill" href="#home">До тренажера</a>'}</nav></div>`;
- quiz(i);questions(i);mount(i)}
+ quiz(i);questions(i);mount(i);app.querySelectorAll('.text > p, .key, .try, .wrap > .text .ans').forEach(mark)}
 function quiz(i){const el=document.getElementById('quiz'),a=S.quiz[i]||=[null,null,null];
  el.innerHTML=LESSONS[i].q.map(([q,o,r,w],j)=>`<div class="q"><h3>${q}</h3>${o.map((x,k)=>`<button class="opt ${a[j]!=null&&k==r?'r':''} ${a[j]===k&&k!=r?'w':''}" data-j="${j}" data-k="${k}" ${a[j]!=null?'disabled':''}>${x}</button>`).join('')}${a[j]!=null?`<p class="why">${a[j]===r?'<b class="ok">Правильно.</b>':'<b class="no">Ні.</b>'} ${w}</p>`:''}</div>`).join('')+(a.every(x=>x!=null)?'<button class="btn" data-again="1">Пройти ще раз</button>':'');
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.again)S.quiz[i]=null;else a[+b.dataset.j]=+b.dataset.k;save();quiz(i)}}
 function questions(i){const el=document.getElementById('qs');if(!el)return;if(!A){el.innerHTML=`<p>${failed?'Не вдалося завантажити відповіді. Оновіть сторінку.':'Завантаження…'}</p>`;return}
- el.innerHTML=A.filter(x=>x[0]==i+1).map(x=>`<details><summary>${esc(x[1])}</summary><div class="ans">${md(x[2])}</div></details>`).join('')}
+ el.innerHTML=A.filter(x=>x[0]==i+1).map(x=>`<details><summary>${esc(x[1])}</summary><div class="ans">${md(x[2])}</div></details>`).join('');el.querySelectorAll('.ans').forEach(mark);
+ const l=LESSONS[i],u=used([...l.a,...l.k,...l.t,l.h,...THEORY[i].flat(),...A.filter(x=>x[0]==i+1).flatMap(x=>[x[1],x[2].replace(/\\/g,'')])].join(' '));document.getElementById('ab').innerHTML=`<details><summary>Абревіатури й терміни уроку: ${u.length}</summary><div class="ans">${defs(u)}</div></details>`}
 
 function mount(i){const lab=LABS[i],s=S.lab[i]||=structuredClone(lab.v),fig=document.getElementById('fig'),ctl=document.getElementById('ctl'),say=document.getElementById('say');
  fig.innerHTML=(lab.canvas?`<canvas role="img" aria-label="Модель: ${LESSONS[i].n}"></canvas>`:`<svg role="group" aria-label="Модель: ${LESSONS[i].n}"></svg>`)+'<div class="out"></div>';
@@ -130,9 +155,9 @@ function mount(i){const lab=LABS[i],s=S.lab[i]||=structuredClone(lab.v),fig=docu
  if(lab.tick){let on=true,t0=0,vis=true;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;const io=new IntersectionObserver(x=>vis=x[0].isIntersecting);io.observe(fig);
   const loop=t=>{if(!on)return;const dt=Math.min(.05,(t-t0)/1000||0);t0=t;if(vis&&!document.hidden&&!(calm&&(i==6||i==12)))lab.tick(s,ui,dt);requestAnimationFrame(loop)};requestAnimationFrame(loop);stop=()=>{on=false;io.disconnect()}}
  cur=()=>redraw()}
-function route(first){stop?.();stop=cur=null;const m=location.hash.match(/^#l(\d+)$/),i=m?+m[1]-1:-1;if(LESSONS[i])lesson(i);else home();if(!first)scrollTo(0,0)}
+function route(first){stop?.();stop=cur=null;const m=location.hash.match(/^#l(\d+)$/),i=m?+m[1]-1:-1;hide();if(LESSONS[i])lesson(i);else if(location.hash=='#terms')terms();else home();if(!first)scrollTo(0,0)}
 function start(d){let l={};try{l=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}S={quiz:{},know:{},lab:{},tq:null,...l,...d};S.quiz||={};S.know||={};S.lab||={};route(true);
- fetch('answers.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{A=x},()=>{failed=true}).then(()=>{const m=location.hash.match(/^#l(\d+)$/);m&&LESSONS[m[1]-1]?questions(m[1]-1):trainer()})}
+ fetch('answers.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{A=x},()=>{failed=true}).then(()=>{const m=location.hash.match(/^#l(\d+)$/);m&&LESSONS[m[1]-1]?questions(m[1]-1):location.hash=='#terms'||trainer()})}
 addEventListener('hashchange',()=>route());
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>cur?.());
 new MutationObserver(()=>cur?.()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
